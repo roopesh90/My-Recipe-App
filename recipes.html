@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Recipe Collection</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap');
+
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --surface-warm: #fdf5e8;
+      --ink: #1c1814;
+      --ink-soft: #4a433b;
+      --ink-muted: #8a7d72;
+      --accent: #c4622d;
+      --accent-light: #f0e0d4;
+      --accent-pale: #fdf0e8;
+      --border: #e8ddd2;
+      --border-soft: #f0e8e0;
+      --tag-bg: #f5ede3;
+      --tag-text: #8b4513;
+      --shadow: 0 2px 12px rgba(100,70,40,0.08);
+      --shadow-hover: 0 6px 24px rgba(100,70,40,0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+      font-size: 17px;
+    }
+
+    /* Header */
+    header {
+      background: var(--ink);
+      color: var(--bg);
+      padding: 60px 40px 50px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 70% 50%, rgba(196,98,45,0.25) 0%, transparent 60%),
+                  radial-gradient(ellipse at 20% 80%, rgba(196,98,45,0.12) 0%, transparent 50%);
+    }
+
+    header > * { position: relative; }
+
+    .header-label {
+      font-family: 'Source Serif 4', serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    header p {
+      font-style: italic;
+      color: rgba(250,247,242,0.65);
+      font-size: 1.05rem;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* TOC */
+    .toc-section {
+      max-width: 860px;
+      margin: 56px auto 0;
+      padding: 0 32px;
+    }
+
+    .toc-section h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .toc-item {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--ink-soft);
+      font-size: 0.9rem;
+      transition: background 0.15s, color 0.15s;
+      border: 1px solid transparent;
+    }
+
+    .toc-item:hover {
+      background: var(--accent-pale);
+      color: var(--accent);
+      border-color: var(--accent-light);
+    }
+
+    .toc-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 600;
+      min-width: 20px;
+    }
+
+    /* Main content */
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 56px 32px 80px;
+    }
+
+    /* Recipe card */
+    .recipe {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 56px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: box-shadow 0.2s;
+    }
+
+    .recipe:hover {
+      box-shadow: var(--shadow-hover);
+    }
+
+    .recipe-header {
+      padding: 36px 40px 28px;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--surface-warm);
+    }
+
+    .recipe-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .recipe h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+      color: var(--ink);
+    }
+
+    .recipe-summary {
+      color: var(--ink-soft);
+      font-style: italic;
+      font-size: 0.98rem;
+      line-height: 1.65;
+      margin-bottom: 20px;
+    }
+
+    .recipe-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .meta-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      padding: 4px 11px;
+      border-radius: 20px;
+    }
+
+    .source-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 4px 11px;
+      border-radius: 20px;
+      border: 1px solid var(--accent-light);
+      background: var(--accent-pale);
+      transition: background 0.15s;
+    }
+
+    .source-link:hover { background: var(--accent-light); }
+
+    /* My changes callout */
+    .my-changes {
+      margin: 0 40px;
+      margin-top: 28px;
+      padding: 18px 22px;
+      background: var(--accent-pale);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.88rem;
+    }
+
+    .my-changes strong {
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+      font-family: 'Source Serif 4', serif;
+    }
+
+    .my-changes ul {
+      padding-left: 18px;
+      color: var(--ink-soft);
+      line-height: 1.7;
+    }
+
+    .my-changes li { margin-bottom: 4px; }
+
+    /* Recipe body */
+    .recipe-body {
+      padding: 32px 40px;
+    }
+
+    /* Ingredients */
+    .section-label {
+      font-family: 'Source Serif 4', serif;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .ingredients-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin-bottom: 36px;
+    }
+
+    .ingredients-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+
+    .ingredients-table tr:last-child td { border-bottom: none; }
+
+    .ingredients-table td:first-child {
+      color: var(--accent);
+      font-weight: 600;
+      white-space: nowrap;
+      width: 120px;
+      font-size: 0.87rem;
+    }
+
+    .ingredients-table tr.section-header td {
+      background: var(--border-soft);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      padding: 6px 12px;
+      border-bottom: none;
+    }
+
+    /* Steps */
+    .steps-list {
+      list-style: none;
+      margin-bottom: 32px;
+    }
+
+    .steps-list li {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 20px;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: 'Playfair Display', serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .step-content { flex: 1; }
+
+    .step-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .step-text {
+      color: var(--ink-soft);
+      font-size: 0.92rem;
+      line-height: 1.65;
+    }
+
+    /* Notes */
+    .notes-box {
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      font-size: 0.88rem;
+    }
+
+    .notes-box ul {
+      padding-left: 0;
+      list-style: none;
+    }
+
+    .notes-box li {
+      padding: 5px 0;
+      color: var(--ink-soft);
+      padding-left: 18px;
+      position: relative;
+      line-height: 1.6;
+    }
+
+    .notes-box li::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .notes-box li strong {
+      color: var(--ink);
+    }
+
+    /* Back to top */
+    .back-top {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      text-decoration: none;
+      letter-spacing: 1px;
+    }
+
+    .back-top:hover { color: var(--accent); }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 40px 32px;
+      color: var(--ink-muted);
+      font-size: 0.82rem;
+      font-style: italic;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      header { padding: 44px 24px 40px; }
+      .toc-grid { grid-template-columns: 1fr; }
+      .recipe-header { padding: 28px 24px 22px; }
+      .recipe-body { padding: 24px 24px; }
+      .my-changes { margin: 0 24px; margin-top: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">Personal Collection</div>
+  <h1>My Recipe Collection</h1>
+  <p>Some from scratch, some adapted, all cooked my way.</p>
+</header>
+
+<nav class="toc-section">
+  <h2>All Recipes</h2>
+  <div class="toc-grid">
+    <a href="#recipe-1" class="toc-item"><span class="toc-num">01</span> Raw Banana & Green Tomato Sabzi</a>
+    <a href="#recipe-2" class="toc-item"><span class="toc-num">02</span> One-Pan Chicken, Rice & Broccoli</a>
+    <a href="#recipe-3" class="toc-item"><span class="toc-num">03</span> Beans Thoran</a>
+    <a href="#recipe-4" class="toc-item"><span class="toc-num">04</span> Kerala Egg Roast (Mutta Roast)</a>
+    <a href="#recipe-5" class="toc-item"><span class="toc-num">05</span> Vangi Bath with Brinjal & Poha</a>
+    <a href="#recipe-6" class="toc-item"><span class="toc-num">06</span> Green Tomato Chutney — My Way</a>
+    <a href="#recipe-7" class="toc-item"><span class="toc-num">07</span> Banana Bajji — Shallow Fry</a>
+    <a href="#recipe-8" class="toc-item"><span class="toc-num">08</span> Raw Banana & Green Tomato Curry</a>
+    <a href="#recipe-9" class="toc-item"><span class="toc-num">09</span> Kabuli Pulao — My Way</a>
+    <a href="#recipe-10" class="toc-item"><span class="toc-num">10</span> Banana & Pecan Cake — My Way</a>
+  </div>
+</nav>
+
+<main>
+
+  <!-- RECIPE 1 -->
+  <div class="recipe" id="recipe-1">
+    <div class="recipe-header">
+      <div class="recipe-number">Recipe 01</div>
+      <h2>Raw Banana & Green Tomato Sabzi</h2>
+      <p class="recipe-summary">A tangy, lightly spiced dry stir-fry that pairs perfectly alongside Kabuli Pulao. The green tomatoes bring tartness, the raw banana brings body, and the tempering ties it all together.</p>
+      <div class="recipe-meta">
+        <span class="meta-tag">🍽 Serves 2</span>
+        <span class="meta-tag">⏱ 20 mins</span>
+        <span class="meta-tag">🥬 Vegetarian</span>
+        <span class="meta-tag">Original</span>
+      </div>
+    </div>
+    <div class="recipe-body">
+      <div class="section-label">Ingredients</div>
+      <table class="ingredients-table">
+        <tr><td>2 pieces</td><td>Raw banana (plantain), peeled & cubed</td></tr>
+        <tr><td>3 pieces</td><td>Green tomatoes, roughly chopped</td></tr>
+        <tr><td>2 tbsp</td><td>Oil (mustard oil preferred)</td></tr>
+        <tr><td>1 tsp</td><td>Mustard seeds</td></tr>
+        <tr><td>8 pieces</td><td>Curry leaves</td></tr>
+        <tr><td>2 pieces</td><td>Dried red chilli</td></tr>
+        <tr><td>½ tsp</td><td>Turmeric powder</td></tr>
+        <tr><td>½ tsp</td><td>Red chilli powder</td></tr>
+        <tr><td>1 tsp</td><td>Salt</td></tr>
+        <tr><td>1 tbsp</td><td>Lemon juice</td></tr>
+        <tr><td>2 tbsp</td><td>Fresh coriander, chopped</td></tr>
+      </table>
+      <div class="section-label">Steps</div>
+      <ol class="steps-list">
+        <li><span class="step-num">1</span><div class="step-content"><div class="step-title">Boil the banana</div><div class="step-text">Add banana cubes to salted boiling water. Cook until just fork-tender but still holding shape (~8 mins). Drain and set aside. Keep skin on while boiling if you like, peel after — holds the shape better.</div></div></li>
+        <li><span class="step-num">2</span><div class="step-content"><div class="step-title">Temper the spices</div><div class="step-text">Heat oil in a wide pan on medium-high. Add mustard seeds and wait for them to pop. Add dried red chilli and curry leaves — they'll crackle fast. Keep stirring so nothing burns.</div></div></li>
+        <li><span class="step-num">3</span><div class="step-content"><div class="step-title">Add tomatoes</div><div class="step-text">Toss in green tomatoes with turmeric and salt. Cook until tomatoes soften and become jammy but still have some bite (~5 mins).</div></div></li>
+        <li><span class="step-num">4</span><div class="step-content"><div class="step-title">Add banana & stir-fry</div><div class="step-text">Add boiled banana cubes and red chilli powder. Toss on medium-high and let the edges catch a little colour (~7 mins). Don't stir aggressively or the banana will break.</div></div></li>
+        <li><span class="step-num">5</span><div class="step-content"><div class="step-title">Finish & serve</div><div class="step-text">Turn off heat. Squeeze over lemon juice, scatter fresh coriander. Taste for salt. Serve hot.</div></div></li>
+      </ol>
+      <div class="section-label">Notes</div>
+      <div class="notes-box"><ul>
+        <li>Rub peeled banana with lemon juice before boiling to stop browning.</li>
+        <li>Green tomatoes vary in tartness — adjust lemon at the end accordingly.</li>
+        <li><strong>Amchur</strong> (dry mango powder) instead of lemon gives a deeper tang.</li>
+        <li>Leftovers taste even better the next day.</li>
+      </ul></div>
+    </div>
+    <div style="padding: 0 40px 24px;"><a href="#" class="back-top">↑ Back to top</a></div>
+  </div>
+
+  <!-- RECIPE 2 -->
+  <div class="recipe" id="recipe-2">
+    <div class="recipe-header">
+      <div class="recipe-number">Recipe 02</div>
+      <h2>One-Pan Chicken, Rice & Broccoli Dinner</h2>
+      <p class="recipe-summary">A reliable weeknight one-pan dinner — everything cooks together in the oven with minimal cleanup. Quick to assemble, customisable, and consistently good.</p>
+      <div class="recipe-meta">
+        <span class="meta-tag">🍽 Serves 2</span>
+        <span class="meta-tag">⏱ 45 mins</span>
+        <span class="meta-tag">🍗 Chicken</span>
+      </div>
+    </div>
+    <div class="recipe-body">
+      <div class="section-label">Ingredients</div>
+      <table class="ingredients-table">
+        <tr><td>2 pieces</td><td>Boneless skinless chicken breasts</td></tr>
+        <tr><td>1 cup</td><td>Uncooked rice (white or brown)</td></tr>
+        <tr><td>2¼ cups</td><td>Hot water or broth</td></tr>
+        <tr><td>2 cups</td><td>Broccoli florets (fresh or frozen)</td></tr>
+        <tr><td>1 packet</td><td>Lipton Savory Herb/Veg Soup mix (or homemade seasoning)</td></tr>
+        <tr><td>1 tbsp</td><td>Butter</td></tr>
+        <tr><td>1 tbsp</td><td>Oil</td></tr>
+        <tr><td>1 tbsp</td><td>Grated parmesan or lemon juice (optional, to finish)</td></tr>
+      </table>
+      <div class="section-label">Steps</div>
+      <ol class="steps-list">
+        <li><span class="step-num">1</span><div class="step-content"><div class="step-title">Preheat the oven</div><div class="step-text">Set oven to 190°C. Allow to fully preheat (~10 mins).</div></div></li>
+        <li><span class="step-num">2</span><div class="step-content"><div class="step-title">Build the rice base</div><div class="step-text">In a large oven-safe skillet or baking dish, combine rice, hot water/broth, soup mix, butter, and oil. Stir well.</div></div></li>
+        <li><span class="step-num">3</span><div class="step-content"><div class="step-title">Prep the chicken</div><div class="step-text">Slice each breast in half horizontally. Pat dry, season lightly on both sides.</div></div></li>
+        <li><span class="step-num">4</span><div class="step-content"><div class="step-title">Assemble & cover</div><div class="step-text">Lay chicken cutlets flat on top of rice. Cover tightly with foil or a lid — a snug seal is key.</div></div></li>
+        <li><span class="step-num">5</span><div class="step-content"><div class="step-title">Bake</div><div class="step-text">Bake 30–35 mins (white rice) or 40–45 mins (brown rice). Do not lift the cover during baking.</div></div></li>
+        <li><span class="step-num">6</span><div class="step-content"><div class="step-title">Add broccoli</div><div class="step-text">With ~10 mins left, carefully remove cover, scatter broccoli over the top, replace cover and return to oven.</div></div></li>
+        <li><span class="step-num">7</span><div class="step-content"><div class="step-title">Check & finish</div><div class="step-text">Chicken should reach 74°C internal temp. Fluff rice with a fork. Finish with parmesan or lemon juice.</div></div></li>
+      </ol>
+      <div class="section-label">Notes</div>
+      <div class="notes-box"><ul>
+        <li>Broth over water makes a noticeable flavour difference.</li>
+        <li>Boneless thighs are more forgiving than breasts — less likely to dry out.</li>
+        <li>Veggie swaps: frozen peas, zucchini, or spinach all work added in the last 10 mins.</li>
+        <li><strong>Homemade seasoning:</strong> ½ tsp garlic powder + ½ tsp onion powder + salt + pepper + pinch of dried thyme.</li>
+      </ul></div>
+    </div>
+    <div style="padding: 0 40px 24px;"><a href="#" class="back-top">↑ Back to top</a></div>
+  </div>
+
+  <!-- RECIPE 3 -->
+  <div class="recipe" id="recipe-3">
+    <div class="recipe-header">
+      <div class="recipe-number">Recipe 03</div>
+      <h2>Beans Thoran</h2>
+      <p class="recipe-summary">A classic Kerala dry stir-fry with green beans, fresh coconut and curry leaves. Light, fragrant, and ready in 30 minutes. Goes beautifully with steamed rice and sambar.</p>
+      <div class="recipe-meta">
+        <span class="meta-tag">🍽 Serves 3</span>
+        <span class="meta-tag">⏱ 30 mins</span>
+        <span class="meta-tag">🥬 Vegan</span>
+        <a href="https://www.vegrecipesofindia.com/beans-thoran-recipe/" target="_blank" class="source-link">↗ Source</a>
+      </div>
+    </div>
+    <div class="recipe-body">
+      <div class="section-label">Ingredients</div>
+      <table class="ingredients-table">
+        <tr><td>1½ cups</td><td>French beans / green beans, finely chopped</td></tr>
+        <tr><td>1 tbsp</td><td>Coconut oil</td></tr>
+        <tr><td>½ tsp</td><td>Mustard seeds</td></tr>
+        <tr><td>½ tsp</td><td>Cumin seeds</td></tr>
+        <tr><td>7 pieces</td><td>Pearl onions (sambar onions) or shallots, chopped</td></tr>
+        <tr><td>4 pieces</td><td>Garlic cloves, finely chopped</td></tr>
+        <tr><td>1 piece</td><td>Green chilli, chopped</td></tr>
+        <tr><td>11 pieces</td><td>Curry leaves</td></tr>
+        <tr><td>¼ tsp</td><td>Turmeric powder</td></tr>
+        <tr><td>½ cup</td><td>Fresh grated coconut (or frozen)</td></tr>
+        <tr><td>4 tbsp</td><td>Water, added in parts</td></tr>
+        <tr><td>1 tsp</td><td>Salt</td></tr>
+      </table>
+      <div class="section-label">Steps</div>
+      <ol class="steps-list">
+        <li><span class="step-num">1</span><div class="step-content"><div class="step-title">Prep the beans</div><div class="step-text">Rinse, drain, trim both ends and chop finely into small even pieces.</div></div></li>
+        <li><span class="step-num">2</span><div class="step-content"><div class="step-title">Temper mustard & cumin</div><div class="step-text">Heat coconut oil on low. Add mustard seeds until they crackle, then cumin seeds. Keep heat low — burnt seeds make the dish bitter.</div></div></li>
+        <li><span class="step-num">3</span><div class="step-content"><div class="step-title">Sauté the onions</div><div class="step-text">Add pearl onions and sauté on low until soft and translucent (~4 mins). Do not brown them.</div></div></li>
+        <li><span class="step-num">4</span><div class="step-content"><div class="step-title">Add garlic, chilli & curry leaves</div><div class="step-text">Stir on low for ~1 min until garlic loses its raw smell and curry leaves release aroma.</div></div></li>
+        <li><span class="step-num">5</span><div class="step-content"><div class="step-title">Add turmeric</div><div class="step-text">Sprinkle in turmeric and stir to coat evenly.</div></div></li>
+        <li><span class="step-num">6</span><div class="step-content"><div class="step-title">Add beans, coconut & salt</div><div class="step-text">Add beans, grated coconut, and salt. Mix thoroughly — coconut should be evenly distributed.</div></div></li>
+        <li><span class="step-num">7</span><div class="step-content"><div class="step-title">Cook covered with water</div><div class="step-text">Sprinkle 2 tbsp water, cover and cook on low. Check every 3–4 mins. Add 1–2 more tbsp water if it dries out before beans are tender. You are steaming, not boiling.</div></div></li>
+        <li><span class="step-num">8</span><div class="step-content"><div class="step-title">Finish & dry out</div><div class="step-text">Cook until beans are completely tender. If water remains, remove lid and cook on low until evaporated. Final dish should be dry and well-coated.</div></div></li>
+      </ol>
+      <div class="section-label">Notes</div>
+      <div class="notes-box"><ul>
+        <li><strong>Coconut oil is key</strong> — it gives thoran its authentic Kerala flavour.</li>
+        <li>Frozen shredded coconut is a solid substitute for fresh.</li>
+        <li>Dried curry leaves: crumble by hand before adding for better distribution.</li>
+        <li>Less water = crispier texture.</li>
+      </ul></div>
+    </div>
+    <div style="padding: 0 40px 24px;"><a href="#" class="back-top">↑ Back to top</a></div>
+  </div>
+
+  <!-- RECIPE 4 -->
+  <div class="recipe" id="recipe-4">
+    <div class="recipe-header">
+      <div class="recipe-number">Recipe 04</div>
+      <h2>Kerala Egg Roast (Mutta Roast)</h2>
+      <p class="recipe-summary">Spicy, garlicky and fragrant with coconut oil — a thick onion-tomato masala coating whole boiled eggs. Ready in 30 minutes. Serve with Malabar parotta or ghee rice.</p>
+      <div class="recipe-meta">
+        <span class="meta-tag">🍽 Serves 4</span>
+        <span class="meta-tag">⏱ 30 mins</span>
+        <span class="meta-tag">🥚 Eggs</span>
+        <a href="https://myfoodstory.com/kerala-egg-roast/" target="_blank" class="source-link">↗ Source</a>
+      </div>
+    </div>
+    <div class="recipe-body">
+      <div class="section-label">Ingredients</div>
+      <table class="ingredients-table">
+        <tr><td>5 pieces</td><td>Eggs, hard boiled</td></tr>
+        <tr><td>3 tbsp</td><td>Coconut oil</td></tr>
+        <tr><td>½ tsp</td><td>Mustard seeds</td></tr>
+        <tr><td>18 pieces</td><td>Curry leaves</td></tr>
+        <tr><td>2 pieces</td><td>Dried red chilli, broken in half</td></tr>
+        <tr><td>1 piece</td><td>Green chilli, broken in half</td></tr>
+        <tr><td>1½ tsp</td><td>Fresh ginger, crushed</td></tr>
+        <tr><td>10 pieces</td><td>Garlic cloves, crushed</td></tr>
+        <tr><td>1½ cups</td><td>Onions, sliced</td></tr>
+        <tr><td>½ tsp</td><td>Red chilli powder</td></tr>
+        <tr><td>1½ tbsp</td><td>Kashmiri chilli powder</td></tr>
+        <tr><td>1 tbsp</td><td>Coriander powder</td></tr>
+        <tr><td>¼ tsp</td><td>Turmeric powder</td></tr>
+        <tr><td>½ tsp</td><td>Pepper powder</td></tr>
+        <tr><td>½ tsp</td><td>Salt</td></tr>
+        <tr><td>¾ cup</td><td>Tomatoes, finely chopped</td></tr>
+        <tr><td>¼ cup</td><td>Warm water</td></tr>
+        <tr><td>1 tbsp</td><td>Fresh coriander leaves, finely chopped</td></tr>
+      </table>
+      <div class="section-label">Steps</div>
+      <ol class="steps-list">
+        <li><span class="step-num">1</span><div class="step-content"><div class="step-title">Hard boil the eggs</div><div class="step-text">Place eggs in cold water, bring to boil, cook 10 mins. Transfer to cold water, cool, then peel. Make 2–3 shallow slits along the length of each egg so the gravy soaks in.</div></div></li>
+        <li><span class="step-num">2</span><div class="step-content"><div class="step-title">Temper the oil</div><div class="step-text">Heat coconut oil on medium. Add mustard seeds to crackle. Add curry leaves, dried and green chillies. Sizzle fast — keep stirring.</div></div></li>
+        <li><span class="step-num">3</span><div class="step-content"><div class="step-title">Fry ginger, garlic & onions</div><div class="step-text">Add ginger and garlic, stir 30 secs. Add sliced onions and fry on medium until soft and translucent (~6 mins).</div></div></li>
+        <li><span class="step-num">4</span><div class="step-content"><div class="step-title">Add spices, salt & tomatoes</div><div class="step-text">Add all spice powders and salt. Stir to coat onions. Add tomatoes and sauté on medium ~3 mins until softened.</div></div></li>
+        <li><span class="step-num">5</span><div class="step-content"><div class="step-title">Cook the masala low & slow</div><div class="step-text">Add warm water, reduce to low, cover and cook 10 mins. Oil should pool around the edges — that's your sign it's ready.</div></div></li>
+        <li><span class="step-num">6</span><div class="step-content"><div class="step-title">Add eggs & roast</div><div class="step-text">Nestle slit eggs into the masala, cut side down. Spoon gravy over each. Cook uncovered on low 5 mins, turning once.</div></div></li>
+        <li><span class="step-num">7</span><div class="step-content"><div class="step-title">Garnish & serve</div><div class="step-text">Scatter coriander leaves. Serve hot with Malabar parotta, ghee rice, or roti.</div></div></li>
+      </ol>
+      <div class="section-label">Notes</div>
+      <div class="notes-box"><ul>
+        <li><strong>Kashmiri chilli powder</strong> gives deep red colour without excessive heat.</li>
+        <li>Oil separation is your cue the masala is properly cooked.</li>
+        <li>Same base works with chicken, paneer, or mushrooms.</li>
+      </ul></div>
+    </div>
+    <div style="padding: 0 40px 24px;"><a href="#" class="back-top">↑ Back to top</a></div>
+  </div>
+
+  <!-- RECIPE 5 -->
+  <div class="recipe" id="recipe-5">
+    <div class="recipe-header">
+      <div class="recipe-number">Recipe 05</div>
+      <h2>Vangi Bath with Green Brinjal & Poha</h2>
+      <p class="recipe-summary">A Karnataka-Maharashtrian favourite — spiced green brinjal with flattened rice and fresh coconut. No onion, no garlic. Light, textured and ready in 30 minutes.</p>
+      <div class="recipe-meta">
+        <span class="meta-tag">🍽 Serves 2</span>
+        <span class="meta-tag">⏱ 30 mins</span>
+        <span class="meta-tag">🥬 Vegan</span>
+      </div>
+    </div>
+    <div class="recipe-body">
+      <div class="section-label">Ingredients</div>
+      <table class="ingredients-table">
+        <tr><td>2 cups</td><td>Green brinjal, cut into finger-length strips</td></tr>
+        <tr><td>1½ cups</td><td>Medium/small poha (flattened rice), raw & uncooked</td></tr>
+        <tr><td>2 tbsp</td><td>Oil</td></tr>
+        <tr><td>1 tsp</td><td>Mustard seeds</td></tr>
+        <tr><td>1 tsp</td><td>Urad dal</td></tr>
+        <tr><td>1 tsp</td><td>Chana dal</td></tr>
+        <tr><td>12 pieces</td><td>Curry leaves</td></tr>
+        <tr><td>3 tbsp</td><td>Raw peanuts</td></tr>
+        <tr><td>½ tsp</td><td>Turmeric powder</td></tr>
+        <tr><td>2 tbsp</td><td>Vangi Bath powder</td></tr>
+        <tr><td>1 tbsp</td><td>Tamarind pulp</td></tr>
+        <tr><td>3 tbsp</td><td>Water</td></tr>
+        <tr><td>1 tsp</td><td>Salt</td></tr>
+        <tr><td>1 tbsp</td><td>Lemon juice</td></tr>
+        <tr><td>2 tbsp</td><td>Fresh grated coconut</td></tr>
+        <tr><td>2 tbsp</td><td>Fresh coriander, chopped</td></tr>
+      </table>
+      <div class="section-label">Steps</div>
+      <ol class="steps-list">
+        <li><span class="step-num">1</span><div class="step-content"><div class="step-title">Prep brinjal & poha</div><div class="step-text">Soak brinjal strips in cold salted water. Rinse poha briefly, shake off all water and set aside to drain — barely damp, not wet.</div></div></li>
+        <li><span class="step-num">2</span><div class="step-content"><div class="step-title">Temper the spices</div><div class="step-text">Heat oil, add mustard seeds, then dals until golden. Add curry leaves and peanuts and fry until peanuts are lightly toasty.</div></div></li>
+        <li><span class="step-num">3</span><div class="step-content"><div class="step-title">Sauté the brinjal</div><div class="step-text">Drain brinjal well, add to pan with turmeric and a pinch of salt. Sauté on medium until tender but still holding shape (~8 mins).</div></div></li>
+        <li><span class="step-num">4</span><div class="step-content"><div class="step-title">Add tamarind & Vangi Bath powder</div><div class="step-text">Add tamarind pulp and water, stir. Add Vangi Bath powder and remaining salt. Cook 2–3 mins until masala thickens.</div></div></li>
+        <li><span class="step-num">5</span><div class="step-content"><div class="step-title">Add the poha</div><div class="step-text">Fold drained poha into the brinjal masala gently. Cook on low 1–2 mins to warm through. Turn off heat.</div></div></li>
+        <li><span class="step-num">6</span><div class="step-content"><div class="step-title">Finish & serve</div><div class="step-text">Squeeze lemon juice, scatter coconut and coriander. Toss gently. Serve warm.</div></div></li>
+      </ol>
+      <div class="section-label">Notes</div>
+      <div class="notes-box"><ul>
+        <li>Soak brinjal in salted water to prevent browning — don't skip.</li>
+        <li>Do not overcook poha — 1–2 mins max once added.</li>
+        <li>Traditionally onion and garlic-free.</li>
+      </ul></div>
+    </div>
+    <div style="padding: 0 40px 24px;"><a href="#" class="back-top">↑ Back to top</a></div>
+  </div>
+
+  <!-- RECIPE 6 -->
+  <div class="recipe" id="recipe-6">
+    <div class="recipe-header">
+      <div class="recipe-number">Recipe 06</div>
+      <h2>Green Tomato Chutney — My Way</h2>
+      <p class="recipe-summary">My version of the Andhra classic — richer, redder, and nuttier. Peanuts cut the sourness. Everything blended together for a bold, cohesive chutney. No tamarind. No coriander.</p>
+      <div class="recipe-meta">
+        <span class="meta-tag">🍽 Serves 3</span>
+        <span class="meta-tag">⏱ 20 mins</span>
+        <span class="meta-tag">🥬 Vegan</span>
+        <a href="https://www.indianhealthyrecipes.com/green-tomato-chutney/" target="_blank" class="source-link">↗ Source</a>
+      </div>
+    </div>
+    <div class="my-changes">
+      <strong>My Changes</strong>
+      <ul>
+        <li>Added peanuts roasted separately in peanut oil to cut sourness</li>
+        <li>Roasted dals separately for more control</li>
+        <li>Tadka first, then wet ingredients cook into it</li>
+        <li>Red chilli powder for deeper colour — fewer green chillies</li>
+        <li>Everything blended together including peanuts and dals</li>
+        <li>No tamarind — green tomatoes are tart enough on their own</li>
+        <li>No coriander — muddies colour and adds rawness when blended</li>
+      </ul>
+    </div>
+    <div class="recipe-body">
+      <div class="section-label">Ingredients</div>
+      <table class="ingredients-table">
+        <tr><td>2½ cups</td><td>Green tomatoes, sliced thin</td></tr>
+        <tr><td>3 tbsp</td><td>Raw peanuts</td></tr>
+        <tr><td>1 tsp</td><td>Peanut oil (for roasting peanuts)</td></tr>
+        <tr><td>1 tbsp</td><td>Chana dal</td></tr>
+        <tr><td>½ tbsp</td><td>Urad dal</td></tr>
+        <tr><td>1 tbsp</td><td>Oil (for tadka)</td></tr>
+        <tr><td>1 tsp</td><td>Mustard seeds</td></tr>
+        <tr><td>2 pieces</td><td>Dried red chillies</td></tr>
+        <tr><td>1 piece</td><td>Green chilli (adjust to taste)</td></tr>
+        <tr><td>3 pieces</td><td>Garlic cloves</td></tr>
+        <tr><td>12 pieces</td><td>Curry leaves</td></tr>
+        <tr><td>¼ tsp</td><td>Turmeric powder</td></tr>
+        <tr><td>½ tsp</td><td>Red chilli powder</td></tr>
+        <tr><td>½ tsp</td><td>Salt</td></tr>
+      </table>
+      <div class="section-label">Steps</div>
+      <ol class="steps-list">
+        <li><span class="step-num">1</span><div class="step-content"><div class="step-title">Roast peanuts separately</div><div class="step-text">Heat peanut oil on medium. Roast peanuts stirring continuously until golden and aromatic — just before well-done. Remove immediately and cool on a plate.</div></div></li>
+        <li><span class="step-num">2</span><div class="step-content"><div class="step-title">Roast dals separately</div><div class="step-text">In same pan with no oil, dry roast chana dal and urad dal on low-medium until light golden and nutty (~2 mins). Remove and set aside with peanuts.</div></div></li>
+        <li><span class="step-num">3</span><div class="step-content"><div class="step-title">Make the tadka base</div><div class="step-text">Heat oil on medium. Add mustard seeds to pop. Add dried chillies, green chilli, garlic, and curry leaves. Fry until curry leaves crisp and garlic is lightly golden.</div></div></li>
+        <li><span class="step-num">4</span><div class="step-content"><div class="step-title">Cook tomatoes in the tadka</div><div class="step-text">Add sliced green tomatoes directly into the tadka. Add turmeric, red chilli powder, and salt. Stir-fry 2 mins on medium, then cover and cook on low until completely soft and mushy (~8–10 mins).</div></div></li>
+        <li><span class="step-num">5</span><div class="step-content"><div class="step-title">Cool & blend everything</div><div class="step-text">Cool slightly. Transfer to blender with roasted peanuts and roasted dals. Do not add water. Blend on pulse mode for a slightly coarse texture. Taste and adjust.</div></div></li>
+      </ol>
+      <div class="section-label">Notes</div>
+      <div class="notes-box"><ul>
+        <li>Final colour should be deep red-orange with a thick, rich texture.</li>
+        <li>Stores in an airtight container in the fridge for up to a week.</li>
+      </ul></div>
+    </div>
+    <div style="padding: 0 40px 24px;"><a href="#" class="back-top">↑ Back to top</a></div>
+  </div>
+
+  <!-- RECIPE 7 -->
+  <div class="recipe" id="recipe-7">
+    <div class="recipe-header">
+      <div class="recipe-number">Recipe 07</div>
+      <h2>Banana Bajji — Shallow Fry</h2>
+      <p class="recipe-summary">Crisp on the outside, tender inside — a classic South Indian snack done light with a shallow fry. Ready in 20 minutes. Pairs brilliantly with Green Tomato Chutney.</p>
+      <div class="recipe-meta">
+        <span class="meta-tag">🍽 Serves 2</span>
+        <span class="meta-tag">⏱ 20 mins</span>
+        <span class="meta-tag">🥬 Vegetarian</span>
+      </div>
+    </div>
+    <div class="recipe-body">
+      <div class="section-label">Ingredients</div>
+      <table class="ingredients-table">
+        <tr><td>2 pieces</td><td>Raw banana (plantain), peeled & sliced into thin rounds</td></tr>
+        <tr><td>½ cup</td><td>Gram flour (besan)</td></tr>
+        <tr><td>¼ cup</td><td>Rice flour</td></tr>
+        <tr><td>½ tsp</td><td>Red chilli powder</td></tr>
+        <tr><td>¼ tsp</td><td>Cumin powder</td></tr>
+        <tr><td>¼ tsp</td><td>Turmeric powder</td></tr>
+        <tr><td>1 pinch</td><td>Asafoetida (hing)</td></tr>
+        <tr><td>1 tsp</td><td>Salt</td></tr>
+        <tr><td>1 pinch</td><td>Baking soda (optional)</td></tr>
+        <tr><td>4 tbsp</td><td>Water, added gradually</td></tr>
+        <tr><td>3 tbsp</td><td>Oil for shallow frying</td></tr>
+      </table>
+      <div class="section-label">Steps</div>
+      <ol class="steps-list">
+        <li><span class="step-num">1</span><div class="step-content"><div class="step-title">Prep the banana</div><div class="step-text">Slice into thin, even rounds (~3–4mm). Drop into cold water to prevent browning. Before frying, drain and pat each slice completely dry.</div></div></li>
+        <li><span class="step-num">2</span><div class="step-content"><div class="step-title">Make the batter</div><div class="step-text">Combine all dry ingredients. Gradually add water until batter is thick and smooth — it should coat the back of a spoon and drip slowly. Do not make it runny.</div></div></li>
+        <li><span class="step-num">3</span><div class="step-content"><div class="step-title">Heat the oil</div><div class="step-text">Pour oil into a wide flat pan (~½cm deep). Heat on medium. Test: drop a tiny bit of batter — it should sizzle and rise in a couple of seconds.</div></div></li>
+        <li><span class="step-num">4</span><div class="step-content"><div class="step-title">Coat & place</div><div class="step-text">Dip each banana round into the batter, coat all sides, let excess drip off, lower carefully into oil. Don't overcrowd — fry in batches.</div></div></li>
+        <li><span class="step-num">5</span><div class="step-content"><div class="step-title">Shallow fry until golden</div><div class="step-text">Fry on medium without touching for 2–3 mins. Flip carefully and fry the other side for another 2 mins until golden all over.</div></div></li>
+        <li><span class="step-num">6</span><div class="step-content"><div class="step-title">Drain & serve</div><div class="step-text">Remove and place on paper towels. Serve immediately with coconut chutney, mint chutney, or Green Tomato Chutney.</div></div></li>
+      </ol>
+      <div class="section-label">Notes</div>
+      <div class="notes-box"><ul>
+        <li>Pat slices very dry — moisture makes coating slide off and oil spit.</li>
+        <li>Serve immediately — bajji loses crispness as it sits.</li>
+        <li>Do not overcrowd the pan — drops oil temperature and causes soggy bajji.</li>
+      </ul></div>
+    </div>
+    <div style="padding: 0 40px 24px;"><a href="#" class="back-top">↑ Back to top</a></div>
+  </div>
+
+  <!-- RECIPE 8 -->
+  <div class="recipe" id="recipe-8">
+    <div class="recipe-header">
+      <div class="recipe-number">Recipe 08</div>
+      <h2>Creamy Raw Banana & Green Tomato Curry with Curd</h2>
+      <p class="recipe-summary">Rich, creamy and aromatic — raw banana and green tomato in a spiced curd curry. Made to pair with Kabuli Pulao. The tartness of the tomatoes perfectly balances the richness of the curd.</p>
+      <div class="recipe-meta">
+        <span class="meta-tag">🍽 Serves 2</span>
+        <span class="meta-tag">⏱ 35 mins</span>
+        <span class="meta-tag">🥬 Vegetarian</span>
+        <span class="meta-tag">Pairs with Pulao</span>
+      </div>
+    </div>
+    <div class="recipe-body">
+      <div class="section-label">Ingredients</div>
+      <table class="ingredients-table">
+        <tr><td>2 pieces</td><td>Raw banana (plantain), peeled & sliced</td></tr>
+        <tr><td>4 pieces</td><td>Small green tomatoes, chopped</td></tr>
+        <tr><td>1 piece</td><td>Small onion, finely chopped</td></tr>
+        <tr><td>1 piece</td><td>Green chilli, slit</td></tr>
+        <tr><td>1 tsp</td><td>Ginger-garlic paste</td></tr>
+        <tr><td>½ tsp</td><td>Turmeric powder</td></tr>
+        <tr><td>1 tsp</td><td>Red chilli powder</td></tr>
+        <tr><td>1 tsp</td><td>Coriander powder</td></tr>
+        <tr><td>½ tsp</td><td>Cumin seeds</td></tr>
+        <tr><td>½ tsp</td><td>Mustard seeds</td></tr>
+        <tr><td>1 pinch</td><td>Asafoetida (hing)</td></tr>
+        <tr><td>10 pieces</td><td>Curry leaves</td></tr>
+        <tr><td>2 tbsp</td><td>Curd (yogurt), at room temperature</td></tr>
+        <tr><td>½ cup</td><td>Water</td></tr>
+        <tr><td>1 tsp</td><td>Salt</td></tr>
+        <tr><td>2 tbsp</td><td>Oil</td></tr>
+      </table>
+      <div class="section-label">Steps</div>
+      <ol class="steps-list">
+        <li><span class="step-num">1</span><div class="step-content"><div class="step-title">Soak the bananas</div><div class="step-text">Peel and slice bananas, soak in turmeric water to prevent browning. Take curd out of fridge now so it reaches room temperature.</div></div></li>
+        <li><span class="step-num">2</span><div class="step-content"><div class="step-title">Temper the spices</div><div class="step-text">Heat oil on medium. Add mustard and cumin seeds to pop. Add hing and curry leaves — they'll crackle fast.</div></div></li>
+        <li><span class="step-num">3</span><div class="step-content"><div class="step-title">Sauté onion & chilli</div><div class="step-text">Add onion and green chilli. Sauté on medium until onions turn golden (~6 mins).</div></div></li>
+        <li><span class="step-num">4</span><div class="step-content"><div class="step-title">Add ginger-garlic paste</div><div class="step-text">Stir continuously ~1 min until raw smell disappears and paste turns lightly golden.</div></div></li>
+        <li><span class="step-num">5</span><div class="step-content"><div class="step-title">Add tomatoes & spices</div><div class="step-text">Add green tomatoes, all spice powders, and salt. Cook on medium until tomatoes soften and break down (~5 mins). Oil should start separating.</div></div></li>
+        <li><span class="step-num">6</span><div class="step-content"><div class="step-title">Cook the bananas</div><div class="step-text">Drain soaked banana, add to pan, stir gently. Pour in water, cover and simmer on low 10–12 mins until bananas are completely tender.</div></div></li>
+        <li><span class="step-num">7</span><div class="step-content"><div class="step-title">Add the curd — off the heat</div><div class="step-text">Turn off heat completely. Cool 2 mins. Whisk curd smooth. Stir into curry gradually — a little at a time. Curry will turn creamy and light.</div></div></li>
+        <li><span class="step-num">8</span><div class="step-content"><div class="step-title">Reheat gently & serve</div><div class="step-text">If needed, reheat on the lowest possible flame for 1–2 mins. Do not boil. Serve warm alongside Kabuli Pulao.</div></div></li>
+      </ol>
+      <div class="section-label">Notes</div>
+      <div class="notes-box"><ul>
+        <li><strong>Curd must be at room temperature</strong> — cold curd in a hot pan will split immediately.</li>
+        <li><strong>Turn off heat before adding curd</strong> — even gentle boiling will break the curry.</li>
+        <li>Whisk curd smooth before adding — lumpy curd is more likely to split.</li>
+        <li>Reheating leftovers: lowest flame only, never boil.</li>
+      </ul></div>
+    </div>
+    <div style="padding: 0 40px 24px;"><a href="#" class="back-top">↑ Back to top</a></div>
+  </div>
+
+  <!-- RECIPE 9 -->
+  <div class="recipe" id="recipe-9">
+    <div class="recipe-header">
+      <div class="recipe-number">Recipe 09</div>
+      <h2>Kabuli Pulao — My Way</h2>
+      <p class="recipe-summary">Aromatic whole spices, hearty chickpeas, sweet carrots, and a ghee-fried garnish of nuts and dried fruit that steams into the rice via the condensation trick. The centrepiece of the collection.</p>
+      <div class="recipe-meta">
+        <span class="meta-tag">🍽 Serves 4</span>
+        <span class="meta-tag">⏱ 40 mins</span>
+        <span class="meta-tag">🥬 Vegetarian</span>
+        <a href="https://pipingpotcurry.com/chana-pulao/" target="_blank" class="source-link">↗ Source</a>
+      </div>
+    </div>
+    <div class="my-changes">
+      <strong>My Changes</strong>
+      <ul>
+        <li>Added 1cm carrot pieces for sweetness and colour</li>
+        <li>Slivered almonds — cut lengthwise into 3s and split open</li>
+        <li>Ghee + oil together from the start, not just oil</li>
+        <li>Separately fried dried pineapple, sultanas, cashews, and almonds in ghee</li>
+        <li>Fried garnish added on top of fluffed rice — lid closed so condensation seeps in</li>
+        <li>Mint leaves instead of coriander</li>
+        <li>Sona Masoori instead of basmati — 2 whistles in pressure cooker</li>
+        <li>Ginger-garlic paste instead of ginger only</li>
+      </ul>
+    </div>
+    <div class="recipe-body">
+      <div class="section-label">Ingredients</div>
+      <table class="ingredients-table">
+        <tr><td>1½ cups</td><td>Sona Masoori rice (or any rice), washed & soaked</td></tr>
+        <tr><td>1½ cups</td><td>Chickpeas (canned, drained & rinsed)</td></tr>
+        <tr><td>1 cup</td><td>Yellow onion, thinly sliced</td></tr>
+        <tr><td>1 cup</td><td>Carrots, peeled & cut into 1cm lengths</td></tr>
+        <tr><td>1 piece</td><td>Green chilli, finely chopped</td></tr>
+        <tr><td>1 tsp</td><td>Ginger-garlic paste</td></tr>
+        <tr><td>½ tsp</td><td>Garam masala</td></tr>
+        <tr><td>1½ tsp</td><td>Salt</td></tr>
+        <tr><td>2¾ cups</td><td>Water</td></tr>
+        <tr><td>1 tbsp</td><td>Oil</td></tr>
+        <tr><td>1 tbsp</td><td>Ghee (mixed with oil for cooking)</td></tr>
+        <tr><td>1 piece</td><td>Dried bay leaf</td></tr>
+        <tr><td>1 tsp</td><td>Cumin seeds</td></tr>
+        <tr><td>1 piece</td><td>Black cardamom</td></tr>
+        <tr><td>3 pieces</td><td>Green cardamom</td></tr>
+        <tr><td>1 piece</td><td>Cinnamon stick</td></tr>
+        <tr><td>3 pieces</td><td>Cloves</td></tr>
+        <tr class="section-header"><td colspan="2">Garnish</td></tr>
+        <tr><td>1 tbsp</td><td>Ghee (for frying garnish)</td></tr>
+        <tr><td>3 tbsp</td><td>Slivered almonds (cut lengthwise into 3s, split open)</td></tr>
+        <tr><td>2 tbsp</td><td>Cashews</td></tr>
+        <tr><td>2 tbsp</td><td>Dried sultanas (golden raisins)</td></tr>
+        <tr><td>2 tbsp</td><td>Dried pineapple pieces (optional)</td></tr>
+        <tr><td>3 tbsp</td><td>Fresh mint leaves</td></tr>
+      </table>
+      <div class="section-label">Steps</div>
+      <ol class="steps-list">
+        <li><span class="step-num">1</span><div class="step-content"><div class="step-title">Wash & soak the rice</div><div class="step-text">Wash gently until water runs mostly clear. Soak 20 mins. Drain just before using.</div></div></li>
+        <li><span class="step-num">2</span><div class="step-content"><div class="step-title">Prep the garnish</div><div class="step-text">Cut slivered almonds lengthwise into 3 thin pieces, split each open. Set aside with cashews, sultanas, and dried pineapple.</div></div></li>
+        <li><span class="step-num">3</span><div class="step-content"><div class="step-title">Heat oil, ghee & roast whole spices</div><div class="step-text">Heat oil and ghee together in pressure cooker on medium. Add all whole spices and sauté ~30 secs until aromatic.</div></div></li>
+        <li><span class="step-num">4</span><div class="step-content"><div class="step-title">Fry the onions</div><div class="step-text">Add sliced onions and sauté on medium, stirring frequently, until deep golden brown (~8 mins). Do not rush — this is the flavour foundation.</div></div></li>
+        <li><span class="step-num">5</span><div class="step-content"><div class="step-title">Add ginger-garlic paste & chilli</div><div class="step-text">Add paste and green chilli. Stir continuously ~1 min until raw smell disappears.</div></div></li>
+        <li><span class="step-num">6</span><div class="step-content"><div class="step-title">Add carrots, chickpeas & spices</div><div class="step-text">Add carrots and chickpeas. Add garam masala and salt. Mix well to coat everything.</div></div></li>
+        <li><span class="step-num">7</span><div class="step-content"><div class="step-title">Add rice & water, pressure cook</div><div class="step-text">Add drained rice and stir gently once. Pour in water and stir. Close pressure cooker and cook on medium for 2 whistles. Allow pressure to release naturally.</div></div></li>
+        <li><span class="step-num">8</span><div class="step-content"><div class="step-title">Fry the garnish in ghee</div><div class="step-text">While pressure releases, heat ghee in a small pan. Fry almonds and cashews until lightly golden. Add sultanas and pineapple for 30–40 secs until sultanas plump. Remove from heat immediately.</div></div></li>
+        <li><span class="step-num">9</span><div class="step-content"><div class="step-title">Fluff the rice & add garnish</div><div class="step-text">Open lid and gently fluff pulao with a fork — lift from bottom, don't stir. Scatter fried garnish and fresh mint leaves evenly on top.</div></div></li>
+        <li><span class="step-num">10</span><div class="step-content"><div class="step-title">Close the lid & let condensation work</div><div class="step-text">Place lid back (without locking) for 5 mins. Residual steam condenses and rains back onto the garnish, seeping into the pulao. This makes the dish taste layered and complete.</div></div></li>
+        <li><span class="step-num">11</span><div class="step-content"><div class="step-title">Serve</div><div class="step-text">Open and serve warm with Creamy Raw Banana & Green Tomato Curry with Curd.</div></div></li>
+      </ol>
+      <div class="section-label">Notes</div>
+      <div class="notes-box"><ul>
+        <li>Sona Masoori absorbs flavour well and is more forgiving than basmati.</li>
+        <li>The condensation trick is key — don't skip or open the lid early.</li>
+        <li>Mint is a better match than coriander here — lighter against the sweetness of dried fruit.</li>
+      </ul></div>
+    </div>
+    <div style="padding: 0 40px 24px;"><a href="#" class="back-top">↑ Back to top</a></div>
+  </div>
+
+  <!-- RECIPE 10 -->
+  <div class="recipe" id="recipe-10">
+    <div class="recipe-header">
+      <div class="recipe-number">Recipe 10</div>
+      <h2>Banana & Pecan Cake — My Way</h2>
+      <p class="recipe-summary">Overripe bananas replace dates, with a touch of sugar in the batter and a caramelised sugar crust on top. Rich, moist, and wholesome. Serve warm with tea.</p>
+      <div class="recipe-meta">
+        <span class="meta-tag">🍽 8 slices</span>
+        <span class="meta-tag">⏱ 50 mins</span>
+        <span class="meta-tag">🎂 Bake</span>
+      </div>
+    </div>
+    <div class="my-changes">
+      <strong>My Changes</strong>
+      <ul>
+        <li>Overripe bananas replace Medjool dates — the blacker the banana, the better</li>
+        <li>Added ¼ cup melted butter to batter for richness and tender crumb</li>
+        <li>Added 2 tbsp sugar to batter for balance</li>
+        <li>Sprinkled 1 tbsp sugar on top before baking — creates a caramelised crust</li>
+      </ul>
+    </div>
+    <div class="recipe-body">
+      <div class="section-label">Ingredients</div>
+      <table class="ingredients-table">
+        <tr><td>3 pieces</td><td>Overripe bananas, peeled</td></tr>
+        <tr><td>100g</td><td>Chopped pecans (plus extra for topping)</td></tr>
+        <tr><td>180g</td><td>All-purpose or whole wheat flour</td></tr>
+        <tr><td>1 tsp</td><td>Baking powder</td></tr>
+        <tr><td>1 tsp</td><td>Bicarbonate of soda</td></tr>
+        <tr><td>¼ tsp</td><td>Salt</td></tr>
+        <tr><td>2 pieces</td><td>Eggs</td></tr>
+        <tr><td>¼ cup</td><td>Butter, melted & cooled</td></tr>
+        <tr><td>2 tbsp</td><td>Sugar (mixed into batter)</td></tr>
+        <tr><td>1 tbsp</td><td>Sugar (for sprinkling on top)</td></tr>
+        <tr><td>100g</td><td>Dark chocolate 70%+, chopped (optional)</td></tr>
+      </table>
+      <div class="section-label">Steps</div>
+      <ol class="steps-list">
+        <li><span class="step-num">1</span><div class="step-content"><div class="step-title">Preheat & prep the tin</div><div class="step-text">Preheat oven to 180°C. Grease a 900g loaf tin with butter and line with baking paper, leaving an overhang on the sides.</div></div></li>
+        <li><span class="step-num">2</span><div class="step-content"><div class="step-title">Mash the bananas</div><div class="step-text">Peel and mash bananas thoroughly with a fork until almost smooth. The blacker the banana, the sweeter and more flavourful the result.</div></div></li>
+        <li><span class="step-num">3</span><div class="step-content"><div class="step-title">Mix the wet ingredients</div><div class="step-text">Add eggs, melted & cooled butter, and sugar to the mashed bananas. Beat together until fully combined and slightly glossy.</div></div></li>
+        <li><span class="step-num">4</span><div class="step-content"><div class="step-title">Mix the dry ingredients</div><div class="step-text">In a separate bowl, whisk flour, baking powder, bicarbonate of soda, and salt together.</div></div></li>
+        <li><span class="step-num">5</span><div class="step-content"><div class="step-title">Combine wet & dry</div><div class="step-text">Pour wet mixture into dry. Add pecans and chocolate if using. Fold gently with a spatula — stop as soon as no dry flour is visible. Do not overmix.</div></div></li>
+        <li><span class="step-num">6</span><div class="step-content"><div class="step-title">Pour into tin & top with sugar</div><div class="step-text">Pour batter into prepared tin, level with spatula. Scatter extra pecan halves on top. Sprinkle topping sugar evenly over the entire surface.</div></div></li>
+        <li><span class="step-num">7</span><div class="step-content"><div class="step-title">Bake</div><div class="step-text">Bake in centre of oven 30–35 mins. At 30 mins, insert a toothpick — clean or a few moist crumbs = done. Top should be deep golden with sugar crust set.</div></div></li>
+        <li><span class="step-num">8</span><div class="step-content"><div class="step-title">Cool & slice</div><div class="step-text">Cool in tin 10 mins. Lift out using paper overhang onto a wire rack. Cool 15–20 mins before slicing. Serve warm with tea.</div></div></li>
+      </ol>
+      <div class="section-label">Notes</div>
+      <div class="notes-box"><ul>
+        <li>Do not overmix once flour is added — makes the cake tough and dense.</li>
+        <li><strong>Banana ripening trick:</strong> Bake unpeeled bananas on a tray at 150°C for 15–20 mins until skins turn black.</li>
+        <li>Butter must be melted and cooled — hot butter can scramble the eggs.</li>
+        <li>Gluten-free option: substitute with a gluten-free flour blend.</li>
+      </ul></div>
+    </div>
+    <div style="padding: 0 40px 24px;"><a href="#" class="back-top">↑ Back to top</a></div>
+  </div>
+
+</main>
+
+<footer>
+  <p>Collection compiled and adapted for personal use. Original sources credited where applicable.</p>
+  <p style="margin-top: 8px; color: #bbb;">10 recipes · Built for the recipe app</p>
+</footer>
+
+</body>
+</html>
